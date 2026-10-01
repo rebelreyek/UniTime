@@ -71,7 +71,7 @@ G_data = refresh_sheet(G_sheet_data)
 G_checklist = refresh_sheet(G_sheet_checklist)
 
 
-@app.route("/refresh", methods=["POST"])
+@app.route("/refresh", methods=["GET", "POST"])
 def refresh():
     global G_data, G_checklist
     G_data = refresh_sheet(G_sheet_data)
