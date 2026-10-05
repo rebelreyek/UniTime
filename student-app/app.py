@@ -223,27 +223,41 @@ def student_data(member):
 
 def student_checklist(member):
     try:
-        FIRST = member["FIRST"]
-        SC = member["SC"]
-        PC = member["PC"]
-        bison = member["695"]
-        battery = member["Battery"]
-        discord = member["Discord"]
-
-        checklist = {
-            "FIRST Online Registration": [FIRST, "Register for the team with FIRST", secrets.first_link],
-            "2399 Student Contract": [SC, "Read our handbook and the team contracts", secrets.contract_link],
-            "2399 Parent Contract": [PC, "Read our handbook and the team contracts", secrets.contract_link],
-            "Discord": [discord, "Join the team Discord", secrets.discord_link],
-            "Battery Safety Training": [battery, "Battery saftey training quiz", secrets.battery_quiz],
-            "695 Liability Waiver (Optional)": [bison, "", ""]
+        # Map of checklist items with their descriptions
+        checklist_definitions = {
+            "FIRST": {
+                "name": "FIRST Online Registration",
+                "description": "Register for the team with FIRST",
+                "link": secrets.first_link
+            },
+            "SC": {
+                "name": "2399 Student Contract",
+                "description": "Submit your signed student contract",
+                "link": secrets.contract_link
+            },
+            "PC": {
+                "name": "2399 Parent Contract",
+                "description": "Submit your signed parent contract",
+                "link": secrets.contract_link
+            },
+            "Discord": {
+                "name": "Discord",
+                "description": "Join the team Discord",
+                "link": secrets.discord_link
+            },
+            "Info Night": {
+                "name": "Parent/Guardian Attendance at Info Night",
+                "description": "Please email Hanna if your parent/guardian was unable to attend the team info night",
+                "link": ""
+            }
         }
 
-        for item in checklist:
-            if checklist[item] == "TRUE":
-                checklist[item] = True
-            else:
-                checklist[item] = False
+        checklist = {}
+        for key, item_def in checklist_definitions.items():
+            if key in member:
+                # Convert "TRUE"/"FALSE" strings to boolean
+                checked = member[key].upper() == "TRUE"
+                checklist[item_def["name"]] = [checked, item_def["description"]]
 
         return checklist
     except Exception as e:
