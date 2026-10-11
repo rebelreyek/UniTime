@@ -94,8 +94,18 @@ def resources():
         },
         {
             "title": "Student/Parent Contracts",
-            "description": "Read the handbook and submit your student/parent contracts.",
+            "description": "Read the handbook and submit your student/parent contracts (student access only).",
             "url": secrets.contract_link,
+        },
+        {
+            "title": "Robotics Information Night Slides",
+            "description": "Slides from the 2026-2027 Robotics Information Night.",
+            "url": secrets.parent_info_night_link,
+        },
+        {
+            "title": "Meal Signup Form",
+            "description": "Sign up for meals during the build season.",
+            "url": secrets.meal_signup_link,
         },
         {
             "title": "Team Registration",
@@ -109,7 +119,7 @@ def resources():
         },
         {
             "title": "Pre-Season Attendance Sheet",
-            "description": "Please fill out your weekly Pre-Season Attendance.",
+            "description": "Please fill out your weekly Pre-Season Attendance (student access only).",
             "url": secrets.preseason_attendance_link,
         },
         {
