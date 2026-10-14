@@ -67,6 +67,22 @@
       color: inherit;
     }
 
+    .resource-badge {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 0;
+      margin-bottom: 0.25rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background-color: #f9d7e3;
+      color: #2a0d1d !important;
+      border: 1px solid #e8a7bb;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+
     @media (prefers-color-scheme: dark) {
       .box,
       .resource-card,
@@ -87,6 +103,12 @@
       .resource-card *,
       .card * {
         color: #f5f5f5 !important;
+      }
+
+      .resource-badge {
+        background-color: #f6c1d1;
+        color: #2b0d1c !important;
+        border-color: #dc9bb1;
       }
     }
   </style>

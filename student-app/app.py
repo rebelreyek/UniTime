@@ -94,8 +94,9 @@ def resources():
         },
         {
             "title": "Student/Parent Contracts",
-            "description": "Read the handbook and submit your student/parent contracts (student access only).",
+            "description": "Read the handbook and submit your student/parent contracts.",
             "url": secrets.contract_link,
+            "badge": "Student Access Only",
         },
         {
             "title": "Robotics Information Night Slides",
@@ -113,22 +114,62 @@ def resources():
             "url": secrets.first_link,
         },
         {
+            "title": "Discord",
+            "description": "Join the team Discord.",
+            "url": secrets.discord_link,
+            "badge": "Student Access Only",
+         },
+    ]
+    meetings_competitions_links = [
+        {
+            "title": "Team Calendar",
+            "description": "View upcoming meetings, events, and team schedule updates.",
+            "url": "/calendar",
+        },
+        {
+            "title": "Pre-Season Attendance Sheet",
+            "description": "Please fill out your weekly Pre-Season Attendance.",
+            "url": secrets.preseason_attendance_link,
+            "badge": "Student Access Only",
+        },
+        {
             "title": "V3 Off-Season Registration",
             "description": "Register for V3, held on October 18th.",
             "url": secrets.v3_registration_link,
         },
         {
-            "title": "Pre-Season Attendance Sheet",
-            "description": "Please fill out your weekly Pre-Season Attendance (student access only).",
-            "url": secrets.preseason_attendance_link,
-        },
-        {
-            "title": "Discord",
-            "description": "Join the team Discord.",
-            "url": secrets.discord_link,
+            "title": "Outreach Event Sheet",
+            "description": "Sign up for outreach events.",
+            "url": secrets.outreach_signup_link,
+            "badge": "Student Access Only",
         },
     ]
-    return render_template("resources.html.jinja", resources=resource_links)
+    documentation_links = [
+        {
+            "title": "Business Documentation",
+            "description": "Document your business objectives.",
+            "url": secrets.business_documentation_link,
+            "badge": "Student Access Only",
+        },
+        {
+            "title": "Tech Hours Documentation",
+            "description": "Document your outside of shop tech hours.",
+            "url": secrets.tech_hours_documentation,
+            "badge": "Student Access Only",
+        },
+        {
+            "title": "Outreach Documentation",
+            "description": "Document your outreach involvement.",
+            "url": secrets.outreach_documentation_link,
+            "badge": "Student Access Only",
+        },
+    ]
+    return render_template(
+        "resources.html.jinja",
+        resources=resource_links,
+        meetings_competitions=meetings_competitions_links,
+        documentation=documentation_links,
+    )
 
 
 @app.route("/calendar")
