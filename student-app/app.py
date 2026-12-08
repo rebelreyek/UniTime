@@ -119,6 +119,12 @@ def resources():
             "url": secrets.discord_link,
             "badge": "Student Access Only",
          },
+         {
+            "title": "JV/Varsity Intention Form",
+            "description": "Indicate JV/Varsity intent for the 2026-2027 season.",
+            "url": secrets.jv_var_link,
+            "badge": "Student Access Only",
+         },
     ]
     meetings_competitions_links = [
         {
@@ -300,6 +306,11 @@ def student_checklist(member):
                 "name": "Parent/Guardian Attendance at Info Night",
                 "description": "Please email Hanna if your parent/guardian was unable to attend the team info night",
                 "link": ""
+            },
+            "JV/Varsity Intention Form": {
+                "name": "JV/Varsity Intention Form",
+                "description": "Indicate JV/Varsity intent for the 2026-2027 season",
+                "link": secrets.jv_var_link
             }
         }
 
