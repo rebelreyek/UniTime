@@ -264,7 +264,7 @@ def clock_out_member(member, now=None, batch=False):
     if delta <= 5 or delta > 720:
         delta = 0
 
-    logname = checkdate(G_dates)
+    logname = checkdate(G_dates, now=now)
     l = member["HBID"] + "\t" + member["StudentFirst"] + "\t" + clock_in + "\t" + clock_out + "\t" + str(delta) + "\r"
     with open(logname, "a") as f:
         f.write(l)
@@ -279,7 +279,7 @@ def clock_out_member(member, now=None, batch=False):
     return True
 
 
-def sign_everyone_out():
+def sign_everyone_out(now=None):
     global G_roster
 
     if not isinstance(G_roster, list):
@@ -287,7 +287,7 @@ def sign_everyone_out():
 
     for member in G_roster:
         if "ClockIn" in member:
-            clock_out_member(member, now=datetime.datetime.now(), batch=True)
+            clock_out_member(member, now=now, batch=True)
 
     if hasattr(G_win, "winfo_children"):
         for child in G_win.winfo_children():
@@ -325,9 +325,11 @@ def keydown(e):
         print("Reloaded data from google.")
     
 
-def checkdate(dates):
-    log_name = "logs/{d.year}{d.month:02}{d.day:02}".format(d=datetime.datetime.now())
-    today = datetime.datetime.now().strftime('%Y-%m-%d')
+def checkdate(dates, now=None):
+    if now is None:
+        now = datetime.datetime.now()
+    log_name = "logs/{d.year}{d.month:02}{d.day:02}".format(d=now)
+    today = now.strftime('%Y-%m-%d')
     for date in dates:
         if date == today:
             log_name = log_name + "A"
@@ -347,6 +349,24 @@ if __name__ == "__main__":
 
     timeformat = "%Y-%m-%d %H:%M:%S"
     key_queue = queue.Queue()
+
+    # Meeting dates are kept separately from special attendance/logging dates.
+    meeting_dates = set()
+    meeting_dates_file = Path(mypath) / "meeting_dates.json"
+    try:
+        with open(meeting_dates_file, "r") as f:
+            for date_text in json.load(f):
+                try:
+                    meeting_dates.add(datetime.datetime.strptime(date_text, "%Y-%m-%d").date())
+                except (TypeError, ValueError):
+                    print("Ignoring invalid meeting date: " + str(date_text))
+        print("Team meeting dates loaded from " + str(meeting_dates_file) + ".")
+    except FileNotFoundError:
+        print("No meeting_dates.json found; automatic meeting clock-out is disabled.")
+    except (json.JSONDecodeError, OSError) as exc:
+        print("Could not load meeting_dates.json; automatic meeting clock-out is disabled: " + str(exc))
+
+    last_meeting_clockout_date = None
 
     clockx = 1
     clockdx = 6
@@ -473,6 +493,15 @@ if __name__ == "__main__":
         G_main.update()
 
         time.sleep(0.1)
+
+        now = datetime.datetime.now()
+        if (now.date() in meeting_dates
+                and now.time() >= datetime.time(17, 0)
+                and last_meeting_clockout_date != now.date()):
+            # Use the scheduled cutoff so meeting time is never included in hours.
+            cutoff = datetime.datetime.combine(now.date(), datetime.time(17, 0))
+            sign_everyone_out(now=cutoff)
+            last_meeting_clockout_date = now.date()
 
         screensave = True
         for member in G_roster:

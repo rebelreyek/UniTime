@@ -58,24 +58,58 @@ G_sheet_data = G_workbook.worksheet(
 G_sheet_checklist = G_workbook.worksheet(
     "Checklist"
 )  # name of worksheet with checklist items
+G_sheet_meetings = G_workbook.worksheet("TeamMeetings")
 
 def refresh_sheet(sheet, _lock=multiprocessing.Lock()):
     with _lock:
         data = sheet.get_all_records()
         # fix up to string
         for member in data:
-            member["HBID"] = str(member["HBID"])
+            if "HBID" in member:
+                member["HBID"] = str(member["HBID"])
         return data
+
+def refresh_meetings_sheet(sheet, _lock=multiprocessing.Lock()):
+    with _lock:
+        rows = sheet.get_all_values()
+    if not rows:
+        return [], {}
+
+    headers = rows[0]
+    dates_by_meeting = {}
+    data_start = 1
+    if len(rows) > 1:
+        date_row = rows[1]
+        if len(date_row) >= 2 and not date_row[0].strip() and not date_row[1].strip():
+            dates_by_meeting = {
+                meeting: date_row[index]
+                for index, meeting in enumerate(headers)
+                if index >= 2 and index < len(date_row) and date_row[index].strip()
+            }
+            data_start = 2
+
+    records = []
+    for row in rows[data_start:]:
+        record = {
+            header: row[index] if index < len(row) else ""
+            for index, header in enumerate(headers)
+        }
+        if record.get("HBID"):
+            record["HBID"] = str(record["HBID"])
+            records.append(record)
+    return records, dates_by_meeting
 
 G_data = refresh_sheet(G_sheet_data)
 G_checklist = refresh_sheet(G_sheet_checklist)
+G_meetings, G_meeting_dates = refresh_meetings_sheet(G_sheet_meetings)
 
 
 @app.route("/refresh", methods=["GET", "POST"])
 def refresh():
-    global G_data, G_checklist
+    global G_data, G_checklist, G_meetings, G_meeting_dates
     G_data = refresh_sheet(G_sheet_data)
     G_checklist = refresh_sheet(G_sheet_checklist)
+    G_meetings, G_meeting_dates = refresh_meetings_sheet(G_sheet_meetings)
     refresh = len(G_data)
     return jsonify({"refreshed": refresh})
 
@@ -206,8 +240,15 @@ def get_data():
                 if member["HBID"] == id_number:
                     checklist = student_checklist(member)
                     break
+            meetings = {}
+            for member in G_meetings:
+                if member["HBID"] == id_number:
+                    meetings = student_meetings(member, G_meeting_dates)
+                    break
             # TODO: dont show leadership JV
-            return render_template("display.html.jinja", data=data, checklist=checklist)
+            return render_template(
+                "display.html.jinja", data=data, checklist=checklist, meetings=meetings
+            )
         else:
             error_msg = "HBID not found"
             return render_template("error.html.jinja", error_msg=error_msg)
@@ -232,9 +273,6 @@ def student_data(member):
     outreach_honors = 35
     tech_honors = 250
 
-    # team meeting count - blanket across the board, so could live somehwere else. or here
-    team_meeting = 8  # 8x1
-
     name = member["Name"]
 
     if member["Rookie"] == "TRUE":
@@ -252,8 +290,6 @@ def student_data(member):
     business_proof = member["Proofread"]
     business_fundraising = member["Value"]
     outreach_ec = False
-    meet_attendance = member["Team Meetings"]
-
     if member["Outreach EC"] == "TRUE":
         outreach_ec = True
 
@@ -273,7 +309,6 @@ def student_data(member):
         "biz_fund": business_fundraising,
         "biz_proof": business_proof,
         "outreach_ec": outreach_ec,
-        "meet_attendance": meet_attendance,
     }
     return data
 
@@ -307,7 +342,7 @@ def student_checklist(member):
                 "description": "Please email Hanna if your parent/guardian was unable to attend the team info night",
                 "link": ""
             },
-            "JV/Varsity Intention Form": {
+            "JV/Var Survey": {
                 "name": "JV/Varsity Intention Form",
                 "description": "Indicate JV/Varsity intent for the 2026-2027 season",
                 "link": secrets.jv_var_link
@@ -326,9 +361,18 @@ def student_checklist(member):
         print("Error loading checklist: " + str(e))
         return {}
     
-def student_meetings(member):
+def student_meetings(member, dates_by_meeting):
     try:
-        pass
+        attendance_values = {"yes", "no", "no - makeup work"}
+        return {
+            meeting: {
+                "date": dates_by_meeting.get(meeting, "—"),
+                "status": status or "—",
+            }
+            for meeting, status in member.items()
+            if meeting not in {"HBID", "Name", "StudentFirst"}
+            and (not status or str(status).strip().lower() in attendance_values)
+        }
     except Exception as e:
         print("Error loading meetings: " + str(e))
         return {}

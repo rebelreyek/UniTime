@@ -17,15 +17,15 @@
 <div id="jv-progress">
   {{ unitime_progress("jv-pre", "Pre-Season (September-November)", data.pre_hrs, data.pre_target) }}
   {{ unitime_progress("jv-build", "Build Season (January-February)", data.build_hrs, data.jv_build) }}
-  {{ unitime_progress("jv-meet_attendance", "Team Meeting Attendance (Saturdays 5-6pm)", data.meet_attendance, 8) }}
+  {{ unitime_meeting_attendance(meetings) }}
 </div>
 <div class="is-hidden" id="varsity">
   {{ unitime_progress("varsity-pre", "Pre-Season (September-November)", data.pre_hrs, data.pre_target) }}
   {{ unitime_progress("varsity-build", "Build Season (January-February) ", data.build_hrs, data.v_build) }}
-  {{ unitime_progress("meet_attendance", "Team Meeting Attendance (Saturdays 5-6pm)", data.meet_attendance, 8) }}
   {{ unitime_progress("varsity-outreach", "Outreach Hours", data.outreach_hrs, data.outreach_target) }}
   {{ unitime_progress("varsity-business", "Business Objectives", data.biz_obj, 3) }}
   {{ unitime_progress("varsity-business-req", "Business Fundraising", data.biz_fund, 100) }}
+  {{ unitime_meeting_attendance(meetings) }}
 </div>
 <div class="is-hidden" id="honors-progress">
   {{ unitime_progress("honors-tech", "Total Tech Hours", data.tech_hrs, 250) }}
@@ -100,6 +100,34 @@
     {{ value | float }} of {{ max | float}}
   </div>
 {%  endmacro %}
+
+{% macro unitime_meeting_attendance(meetings) %}
+<div class="block">
+  <label class="label">Team Meeting Attendance</label>
+  <table class="table is-bordered is-striped">
+    <thead>
+      <tr>
+        <th>Meeting</th>
+        <th>Date</th>
+        <th>Attendance</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for meeting, status in meetings.items() %}
+      <tr>
+        <td>{{ meeting }}</td>
+        <td>{{ status.date }}</td>
+        <td>{{ status.status }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="3">No meeting attendance found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
 
 {% macro unitime_list(label, data, col1, col2, col3) %}
 <div class="block">

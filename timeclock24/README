@@ -4,3 +4,8 @@ timeclock.py	tkinter/python code for barcode scanned time entry
 logpost.py	posts log files to google sheets
 		(run once a day by cron)
 
+meeting_dates.json	list of team meeting dates in YYYY-MM-DD format
+		On each listed date, students still clocked in are automatically
+		clocked out at 5:00 PM and hours are calculated only through 5:00 PM.
+		Add the meeting dates to this JSON array; dates.json is unrelated.
+
